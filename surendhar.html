@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GOD-OF-GOD E-Commerce — Pure HTML/CSS/JS</title>
+
+<style>
+  :root{
+    --bg:#071021; --card:#0b1624; --muted:#9fb0c8; --accent:#06b6d4; --accent-2:#7c3aed;
+    --glass: rgba(255,255,255,0.03); --radius:12px; --maxw:1200px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;color:#e6f0fb;background:linear-gradient(180deg,#041026,#071122);-webkit-font-smoothing:antialiased}
+  .app{max-width:var(--maxw);margin:28px auto;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(2,6,23,0.7)}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:linear-gradient(90deg, rgba(124,58,237,0.06), rgba(6,182,212,0.04))}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:700;color:#041026}
+  .title{font-size:18px;margin:0}
+  .controls{display:flex;gap:12px;align-items:center}
+  .search{display:flex;gap:8px;padding:8px;border-radius:10px;background:var(--glass);align-items:center;width:420px}
+  .search input{background:transparent;border:0;color:inherit;outline:none;font-size:14px;width:100%}
+  .select{background:transparent;border-radius:8px;padding:8px;border:0;color:inherit}
+  .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;padding:8px 12px;border-radius:10px;color:#041026;cursor:pointer;font-weight:700}
+  main{display:grid;grid-template-columns:1fr 360px;gap:18px;padding:22px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00))}
+  .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:8px;transition:transform .15s}
+  .card:focus-within,.card:hover{transform:translateY(-6px)}
+  .thumb{height:150px;border-radius:10px;overflow:hidden;background:#071022;display:grid;place-items:center}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(0px);transition:filter .35s}
+  .meta{display:flex;justify-content:space-between;align-items:center}
+  .price{font-weight:800;color:var(--accent-2)}
+  .desc{color:var(--muted);font-size:13px;min-height:36px}
+  .actions{display:flex;gap:8px}
+  .secondary{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px 10px;border-radius:10px}
+  .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));border-radius:12px;padding:12px;display:flex;flex-direction:column;height:100%}
+  .cart-items{flex:1;overflow:auto;padding:6px}
+  .cart-item{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px}
+  .cart-item img{width:58px;height:58px;border-radius:8px;object-fit:cover}
+  .cart-info h4{margin:0;font-size:14px}
+  .qty{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .qty button{width:28px;height:28px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);cursor:pointer}
+  .totals{border-top:1px dashed rgba(255,255,255,0.02);padding-top:12px;margin-top:6px}
+  .row{display:flex;justify-content:space-between;color:var(--muted);margin:6px 0}
+  .grand{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
+  .toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#041026;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(2,6,23,0.6)}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(rgba(3,6,12,0.6),rgba(3,6,12,0.8));z-index:999}
+  .modal.open{display:flex}
+  .modal-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));width:min(920px,95%);padding:18px;border-radius:12px;display:grid;grid-template-columns:1fr 360px;gap:16px}
+  .modal img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+  .admin{display:flex;flex-direction:column;gap:8px;padding:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0));border-radius:12px;margin-top:12px}
+  footer{padding:12px 24px;color:var(--muted);font-size:13px;background:linear-gradient(90deg, rgba(124,58,237,0.02), rgba(6,182,212,0.02))}
+  @media (max-width:980px){main{grid-template-columns:1fr} .controls .search{width:220px}}
+</style>
+</head>
+<body>
+
+<div class="app" role="application" aria-label="God of God E-commerce">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">G</div>
+      <div>
+        <div class="title">GOD-OF-GOD SHOP</div>
+        <div style="font-size:12px;color:var(--muted)">Ultra offline-capable demo • HTML/CSS/JS only</div>
+      </div>
+    </div>
+
+    <div class="controls" role="search" aria-label="Product search and filters">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" style="opacity:.8"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6"></circle></svg>
+        <input id="q" type="search" placeholder="Search products, categories, descriptions..." aria-label="Search"/>
+      </div>
+      <select id="cat" class="select" aria-label="Category filter"><option value="All">All</option></select>
+      <select id="sort" class="select" aria-label="Sort by"><option value="popular">Popular</option><option value="price-asc">Price: Low → High</option><option value="price-desc">Price: High → Low</option></select>
+      <button id="open-cart" class="btn" aria-controls="cart">🛒 <span id="count">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:end">
+        <div><h2 style="margin:0">Featured</h2><div style="font-size:13px;color:var(--muted)">High-quality demo products</div></div>
+        <div id="results" style="color:var(--muted)">0 items</div>
+      </div>
+
+      <div id="catalog" class="catalog" aria-live="polite" style="margin-top:14px"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+        <button id="prevPage" class="secondary">Prev</button>
+        <div id="pageInfo" style="color:var(--muted)">Page 1</div>
+        <button id="nextPage" class="secondary">Next</button>
+      </div>
+
+      <!-- admin quick add -->
+      <div class="admin" aria-hidden="false" style="margin-top:18px">
+        <strong style="font-size:14px">Admin (local only) — add product</strong>
+        <input id="adm-title" placeholder="Title" />
+        <input id="adm-img" placeholder="Image URL (unsplash ok)" />
+        <input id="adm-price" placeholder="Price (number)" />
+        <input id="adm-cat" placeholder="Category" />
+        <textarea id="adm-desc" rows="2" placeholder="Short description"></textarea>
+        <div style="display:flex;gap:8px">
+          <button id="adm-add" class="btn">Add product</button>
+          <button id="reset-products" class="secondary">Reset sample products</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="cart" class="sidebar" role="complementary" aria-label="Shopping cart">
+      <h3 style="margin:0">Cart</h3>
+      <div style="color:var(--muted);font-size:13px">Drag product → cart (desktop) • Click Add to cart</div>
+      <div id="cart-items" class="cart-items" role="list"></div>
+      <div class="totals">
+        <div class="row"><div>Subtotal</div><div id="subtotal">₹0</div></div>
+        <div class="row"><div>Shipping</div><div id="shipping">₹0</div></div>
+        <div class="row"><div>Tax (12%)</div><div id="tax">₹0</div></div>
+        <div class="grand"><div>Grand</div><div id="grand">₹0</div></div>
+        <button id="checkout" class="btn" style="width:100%;margin-top:10px">Checkout (mock)</button>
+        <button id="clear" class="secondary" style="width:100%;margin-top:8px">Clear cart</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>Made with ❤ • Offline-enabled Service Worker • Local admin (changes in browser only)</footer>
+</div>
+
+<!-- Quick product modal -->
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-card" role="document">
+    <div style="min-height:320px;display:grid;place-items:center"><img id="mimg" alt="product" style="width:100%;height:100%;object-fit:cover;border-radius:8px"/></div>
+    <div style="padding:8px">
+      <h2 id="mtitle">Title</h2>
+      <div class="muted" id="mcat">Category</div>
+      <p id="mdesc" style="color:var(--muted)"></p>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+        <div style="font-weight:800;font-size:18px" id="mprice">₹0</div>
+        <button id="madd" class="btn">Add to cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast"></div>
+
+<script>
+/* ===========================
+   GOD-OF-GOD App JS (single file)
+   - heavy comments kept short
+   =========================== */
+
+/* ---------- sample products ---------- */
+const SAMPLE = [
+  {id:1,title:"Minimalist Watch",price:3499,category:"Watches",img:"https://images.unsplash.com/photo-1519741491489-4f53f13f1f10?w=900&q=80",desc:"Elegant stainless watch with leather strap."},
+  {id:2,title:"Wireless Headphones",price:5999,category:"Audio",img:"https://images.unsplash.com/photo-1518444020473-1b3f9d7d9e6a?w=900&q=80",desc:"Active noise cancelling, 30h battery."},
+  {id:3,title:"Ceramic Mug Set",price:799,category:"Home",img:"https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=900&q=80",desc:"Handmade mug set of two."},
+  {id:4,title:"Everyday Backpack",price:2499,category:"Bags",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=80",desc:"Padded laptop sleeve, water resistant."},
+  {id:5,title:"Smart Thermos",price:1299,category:"Home",img:"https://images.unsplash.com/photo-1598032893002-7b2c88b6ea50?w=900&q=80",desc:"Temperature display and long retention."},
+  {id:6,title:"Sport Sneakers",price:3999,category:"Footwear",img:"https://images.unsplash.com/photo-1600180758890-2e4b9f3209b8?w=900&q=80",desc:"Cushioned sole for daily runs."}
+];
+
+/* ---------- persistence keys ---------- */
+const LS_PRODUCTS = 'g_god_products_v1';
+const LS_CART = 'g_god_cart_v1';
+
+/* ---------- app state ---------- */
+let PRODUCTS = JSON.parse(localStorage.getItem(LS_PRODUCTS) || 'null') || SAMPLE.slice();
+let cart = JSON.parse(localStorage.getItem(LS_CART) || '[]');
+let page = 1;
+const PAGE_SIZE = 6;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const format = n => '₹' + Number(n).toLocaleString('en-IN');
+
+/* ---------- DOM elements ---------- */
+const catalog = $('#catalog'), results = $('#results'), countBadge = $('#count'), q = $('#q'), cat = $('#cat'), sort = $('#sort');
+const cartItemsEl = $('#cart-items'), subtotalEl = $('#subtotal'), shippingEl = $('#shipping'), taxEl = $('#tax'), grandEl = $('#grand');
+const toastRoot = $('#toast'), modal = $('#modal'), mimg = $('#mimg'), mtitle = $('#mtitle'), mdesc = $('#mdesc'), mcat = $('#mcat'), mprice = $('#mprice'), madd = $('#madd');
+
+/* ---------- init categories ---------- */
+function populateCategories(){
+  const s = new Set(PRODUCTS.map(p=>p.category));
+  cat.innerHTML = '<option>All</option>' + Array.from(s).map(c=><option>${c}</option>).join('');
+}
+populateCategories();
+
+/* ---------- search/filter/sort/pagination ---------- */
+function getFilters(){
+  return { q: q.value.trim().toLowerCase(), category: cat.value, sort: sort.value };
+}
+
+function filtered(){
+  const f = getFilters();
+  let out = PRODUCTS.filter(p=>{
+    if(f.category !== 'All' && f.category) { if(p.category !== f.category) return false; }
+    if(f.q) {
+      const hay = (p.title + ' ' + p.desc + ' ' + p.category).toLowerCase();
+      // fuzzy-ish: check terms
+      return f.q.split(' ').every(term => hay.includes(term));
+    }
+    return true;
+  });
+  if(f.sort === 'price-asc') out.sort((a,b)=>a.price-b.price);
+  if(f.sort === 'price-desc') out.sort((a,b)=>b.price-a.price);
+  return out;
+}
+
+function paged(list){
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if(page > totalPages) page = totalPages;
+  const start = (page-1)*PAGE_SIZE;
+  return {items: list.slice(start, start+PAGE_SIZE), totalPages};
+}
+
+/* ---------- render catalog ---------- */
+function cardHTML(p){
+  return `
+    <article class="card" tabindex="0" draggable="true" data-id="${p.id}" aria-label="${p.title}">
+      <div class="thumb"><img data-src="${p.img}" alt="${p.title}" loading="lazy"></div>
+      <div>
+        <div class="meta"><h3>${p.title}</h3><div class="price">${format(p.price)}</div></div>
+        <div class="desc">${p.desc}</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn add" data-id="${p.id}" aria-label="Add ${p.title}">Add</button>
+          <button class="secondary quick" data-id="${p.id}">Quick</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderCatalog(){
+  const all = filtered();
+  const {items, totalPages} = paged(all);
+  results.textContent = ${all.length} items • page ${page}/${totalPages};
+  catalog.innerHTML = items.map(cardHTML).join('');
+  lazyImagesObserve();
+  // wire up card actions
+  $$('.add').forEach(b=>b.addEventListener('click', e=>addToCart(Number(b.dataset.id),1)));
+  $$('.quick').forEach(b=>b.addEventListener('click', e=>openModal(Number(b.dataset.id))));
+  // drag-n-drop
+  $$('.card').forEach(c=>{
+    c.addEventListener('dragstart', (ev)=>{ ev.dataTransfer.setData('text/plain', c.dataset.id); });
+  });
+}
+
+/* ---------- lazy load images w/blur placeholder ---------- */
+function lazyImagesObserve(){
+  const imgs = Array.from(document.querySelectorAll('img[data-src]'));
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(en => {
+      if(en.isIntersecting){
+        const img = en.target;
+        img.src = img.dataset.src;
+        img.onload = ()=> img.style.filter = 'none';
+        obs.unobserve(img);
+      }
+    });
+  }, {rootMargin: '120px'});
+  imgs.forEach(i => io.observe(i));
+}
+
+/* ---------- cart logic ---------- */
+function saveCart(){ localStorage.setItem(LS_CART, JSON.stringify(cart)); }
+function saveProducts(){ localStorage.setItem(LS_PRODUCTS, JSON.stringify(PRODUCTS)); populateCategories(); renderCatalog(); }
+
+function findCart(id){ return cart.find(x=>x.id===id); }
+
+function addToCart(id, qty=1){
+  const prod = PRODUCTS.find(p=>p.id===id); if(!prod) return;
+  let it = findCart(id);
+  if(it) it.qty = Math.min(99, it.qty + qty); else cart.push({id:prod.id,title:prod.title,price:prod.price,img:prod.img,qty:qty});
+  saveCart(); renderCart(); flash(${prod.title} added);
+}
+
+function updateQty(id, qty){
+  const it = findCart(id); if(!it) return;
+  it.qty = qty;
+  if(it.qty <= 0) removeFromCart(id);
+  saveCart(); renderCart();
+}
+
+function removeFromCart(id){
+  const it = findCart(id); if(!it) return;
+  // undo pattern: remove but keep copy for undo
+  const copy = {...it};
+  cart = cart.filter(x=>x.id!==id); saveCart(); renderCart();
+  showUndo(Removed ${copy.title}, ()=>{ cart.push(copy); saveCart(); renderCart(); });
+}
+
+function clearCart(){
+  if(!confirm('Clear cart?')) return;
+  cart = []; saveCart(); renderCart();
+}
+
+function cartTotals(){
+  const subtotal = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  const shipping = subtotal === 0 ? 0 : (subtotal > 3000 ? 0 : 99);
+  const tax = +(subtotal * 0.12).toFixed(2);
+  const grand = +(subtotal + shipping + tax).toFixed(2);
+  return {subtotal,shipping,tax,grand};
+}
+
+function renderCart(){
+  // count
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  countBadge.textContent = count;
+  // list
+  if(cart.length === 0){
+    cartItemsEl.innerHTML = <div style="padding:18px;color:var(--muted)">Your cart is empty</div>;
+  } else {
+    cartItemsEl.innerHTML = cart.map(it=>`
+      <div class="cart-item" data-id="${it.id}">
+        <img src="${it.img}" alt="${it.title}">
+        <div class="cart-info">
+          <h4>${it.title}</h4>
+          <div class="muted">${format(it.price)} each</div>
+          <div class="qty">
+            <button class="dec" data-id="${it.id}">−</button>
+            <div style="min-width:28px;text-align:center">${it.qty}</div>
+            <button class="inc" data-id="${it.id}">+</button>
+            <button class="secondary remove" data-id="${it.id}">Remove</button>
+          </div>
+        </div>
+        <div style="font-weight:700">${format(it.price * it.qty)}</div>
+      </div>
+    `).join('');
+    $$('.inc').forEach(b=>b.addEventListener('click', ()=> updateQty(Number(b.dataset.id), findCart(Number(b.dataset.id)).qty + 1)));
+    $$('.dec').forEach(b=>b.addEventListener('click', ()=> updateQty(Number(b.dataset.id), findCart(Number(b.dataset.id)).qty - 1)));
+    $$('.remove').forEach(b=>b.addEventListener('click', ()=> removeFromCart(Number(b.dataset.id))));
+  }
+  // totals
+  const t = cartTotals();
+  subtotalEl.textContent = format(t.subtotal);
+  shippingEl.textContent = t.shipping === 0 ? 'Free' : format(t.shipping);
+  taxEl.textContent = format(t.tax);
+  grandEl.textContent = format(t.grand);
+}
+
+/* ---------- modal / quick view ---------- */
+function openModal(id){
+  const p = PRODUCTS.find(pp=>pp.id===id);
+  if(!p) return;
+  mimg.src = p.img; mtitle.textContent = p.title; mdesc.textContent = p.desc; mcat.textContent = p.category; mprice.textContent = format(p.price);
+  madd.onclick = ()=>{ addToCart(id,1); closeModal(); };
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+}
+function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+
+/* ---------- toasts & undo ---------- */
+let toastTimer = null;
+function flash(text){
+  const el = document.createElement('div'); el.className='toast'; el.textContent = text;
+  toastRoot.appendChild(el); clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.style.opacity='0', 1300);
+  setTimeout(()=> el.remove(),1600);
+}
+function showUndo(text, undoFn){
+  const el = document.createElement('div'); el.className='toast'; el.style.display='flex'; el.style.gap='12px'; el.style.alignItems='center';
+  el.innerHTML = <span>${text}</span>;
+  const u = document.createElement('button'); u.className='secondary'; u.textContent='Undo'; u.onclick = ()=>{ undoFn(); el.remove(); };
+  el.appendChild(u);
+  toastRoot.appendChild(el);
+  setTimeout(()=> el.remove(),5000);
+}
+
+/* ---------- drag & drop to cart ---------- */
+const cartEl = $('#cart');
+document.addEventListener('dragover', ev=> ev.preventDefault());
+document.addEventListener('drop', ev=>{
+  ev.preventDefault();
+  const id = Number(ev.dataTransfer.getData('text/plain'));
+  if(id) addToCart(id,1);
+});
+
+/* ---------- search debounce & pagination controls ---------- */
+let debounce = null;
+q.addEventListener('input', ()=> { clearTimeout(debounce); debounce = setTimeout(()=>{ page=1; renderCatalog(); }, 160); });
+cat.addEventListener('input', ()=>{ page=1; renderCatalog(); });
+sort.addEventListener('input', ()=>{ renderCatalog(); });
+$('#prevPage').addEventListener('click', ()=> { if(page>1){ page--; renderCatalog(); }});
+$('#nextPage').addEventListener('click', ()=> { page++; renderCatalog(); });
+$('#open-cart').addEventListener('click', ()=> cartEl.scrollIntoView({behavior:'smooth'}));
+
+/* ---------- admin add product (local only) ---------- */
+$('#adm-add')?.addEventListener('click', ()=>{
+  const t = $('#adm-title').value.trim(), img = $('#adm-img').value.trim(), price = Number($('#adm-price').value), catv = $('#adm-cat').value.trim(), desc = $('#adm-desc').value.trim();
+  if(!t || !img || !price || !catv){ return alert('fill title, img, price, category'); }
+  const id = Math.max(0, ...PRODUCTS.map(p=>p.id)) + 1;
+  PRODUCTS.push({id,title:t,price,category:catv,img,desc});
+  saveProducts(); flash('Product added locally');
+  $('#adm-title').value='';$('#adm-img').value='';$('#adm-price').value='';$('#adm-cat').value='';$('#adm-desc').value='';
+});
+$('#reset-products')?.addEventListener('click', ()=> { if(confirm('Restore sample products?')){ PRODUCTS = SAMPLE.slice(); saveProducts(); flash('Restored'); } });
+
+/* ---------- checkout & clear ---------- */
+$('#checkout').addEventListener('click', ()=>{
+  if(cart.length === 0) return alert('Cart empty');
+  const t = cartTotals();
+  if(confirm(Place order for ${format(t.grand)} ? (mock))){ cart=[]; saveCart(); renderCart(); flash('Order placed (mock)'); }
+});
+$('#clear').addEventListener('click', clearCart);
+
+/* ---------- persistence & initial render ---------- */
+function init(){
+  populateCategories();
+  renderCatalog();
+  renderCart();
+  // wire modal close
+  modal.addEventListener('click', e=>{ if(e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeModal(); });
+  // load stored page
+  const storedPage = Number(localStorage.getItem('g_god_page') || '1'); if(storedPage) page = storedPage;
+  // persist page on unload
+  window.addEventListener('beforeunload', ()=> localStorage.setItem('g_god_page', String(page)));
+}
+init();
+
+/* ---------- service worker registration (offline caching) ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw-god.js').then(reg=> {
+    console.log('SW registered', reg.scope);
+  }).catch(err => console.warn('SW failed', err));
+}
+
+/* ---------- expose for debug in console ---------- */
+window.__GOD = { PRODUCTS, cart, addToCart, removeFromCart, updateQty, renderCatalog, renderCart };
+
+</script>
+
+<!-- Minimal Service Worker inlined as external file content (auto-create via blob) -->
+<script>
+/* To keep single-file, we create a blob URL and register it under 'sw-god.js' via fetch hijack.
+   On first load this will dynamically create a service worker file and register it.
+   Note: Some browsers require service worker file to be same-origin; this method works in most dev setups.
+*/
+(async function installSWFile(){
+  if(!('serviceWorker' in navigator)) return;
+  const swSource = `
+    const CACHE_NAME = 'god-cache-v1';
+    const ASSETS = [
+      '/',
+      location.pathname,
+      // assets to cache (HTML page itself plus common resources)
+    ];
+    self.addEventListener('install', e=> {
+      self.skipWaiting();
+      e.waitUntil(caches.open(CACHE_NAME).then(c=> c.addAll(ASSETS)).catch(()=>{}));
+    });
+    self.addEventListener('activate', e=> { e.waitUntil(self.clients.claim()); });
+    self.addEventListener('fetch', e=> {
+      if(e.request.method !== 'GET') return;
+      e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request).then(resp=> {
+        // cache images / same-origin CSS/JS
+        if(e.request.destination === 'image' || e.request.url.includes(location.origin)){
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(c=> c.put(e.request, copy));
+        }
+        return resp;
+      }).catch(()=> caches.match(e.request))));
+    });
+  `;
+  try{
+    // create blob and register as sw-god.js
+    const blob = new Blob([swSource], {type:'text/javascript'});
+    const url = URL.createObjectURL(blob);
+    // register only if no worker already installed under this scope
+    const regs = await navigator.serviceWorker.getRegistrations();
+    if(!regs.some(r=> r.active && r.active.scriptURL.includes('sw-god.js'))){
+      await navigator.serviceWorker.register(url, {scope: './'}).catch(()=>{});
+      // no need to revoke URL; browsers may keep it for SW lifecycle
+    }
+  }catch(e){ console.warn('SW blob failed', e); }
+})();
+</script>
+
+</body>
+</html>
